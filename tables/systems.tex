@@ -1,0 +1,13 @@
+\begin{tabular}{llccp{4.7cm}}
+\toprule
+System & Type & $d$ & $u$ & Data per seed \\
+\midrule
+Lorenz-63~\citep{lorenz1963deterministic} & chaotic ODE & 3 & 0 & 4 trajectories of 1000 steps; 0 or 5\% noise \\
+Forced pendulum & forced ODE & 2 & 1 & 4 trajectories of 1000 steps, random forcing; 0 or 5\% noise \\
+Lorenz-96~\citep{lorenz1996predictability} & chaotic ODE & 10, 20, 40 & 0 & 4 trajectories of 1000 steps \\
+Hopper, HalfCheetah, Walker2d & locomotion & 11, 17, 17 & 3, 6, 6 & 10 D4RL \texttt{medium-v2} episodes~\citep{fu2020d4rl} \\
+CAMELS~\citep{newman2015camels,addor2017camels} & river basin & 1 (7 lags) & 11 & daily flow and weather of one basin, water years 1981--2005 (simulated: 2006--2014) \\
+Cart-pole dynamics~\citep{barto1983neuronlike}, swing-up task & planning & 4 & 1 & 10 random-action trajectories of 200 steps \\
+Acrobot swing-up~\citep{sutton1996generalization} & planning & 4 & 1 & 10 random-action trajectories of 200 steps \\
+\bottomrule
+\end{tabular}

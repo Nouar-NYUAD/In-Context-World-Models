@@ -134,6 +134,8 @@ def main():
     synthetic(macros)
     import paper_tables_full
     paper_tables_full.all_tables(macros)
+    import paper_systems
+    paper_systems.generate()
     import paper_figures
     paper_figures.all_figures(macros)
     import export_snapshots
