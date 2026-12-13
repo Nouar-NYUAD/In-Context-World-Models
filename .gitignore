@@ -3,9 +3,11 @@ __pycache__/
 .code_*/
 logs/
 code/results/
-paper/*.aux
-paper/*.log
-paper/*.bbl
-paper/*.blg
-paper/*.out
-paper/*.pdf
+build/
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.xdv
+/main.pdf

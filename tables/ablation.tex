@@ -1,0 +1,36 @@
+\begin{tabular}{llccc}
+\toprule
+Ablation & Setting & \textbf{TabPFN + retrieval (Ours)} & Recent window & Full pool \\
+\midrule
+Pool size, Lorenz-63 & 1 training traj. & 0.075 & 8.64 & 0.142 \\
+Pool size, Lorenz-63 & 4 training traj. & 0.020 & 15.2 & 0.038 \\
+Pool size, Lorenz-63 & 16 training traj. & $8.0\times10^{-3}$ & 2.02 & 0.053 \\
+Pool size, Pendulum & 1 training traj. & $6.4\times10^{-3}$ & 0.171 & 0.011 \\
+Pool size, Pendulum & 4 training traj. & $2.4\times10^{-3}$ & 0.043 & $8.2\times10^{-3}$ \\
+Pool size, Pendulum & 16 training traj. & $1.1\times10^{-3}$ & 0.063 & $6.8\times10^{-3}$ \\
+\midrule
+Noise, Lorenz-63 & 1\% & 0.334 & 4.26 & 0.389 \\
+Noise, Lorenz-63 & 5\% & 1.03 & 0.923 & 1.10 \\
+Noise, Lorenz-63 & 10\% & 0.818 & 1.22 & 0.903 \\
+\midrule
+Distance, Hopper & standardised (default) & 0.999 & & \\
+Distance, Hopper & raw inputs & 1.73 & & \\
+Distance, Hopper & state only & 1.26 & & \\
+Distance, Pendulum & standardised (default) & $2.4\times10^{-3}$ & & \\
+Distance, Pendulum & raw inputs & $2.4\times10^{-3}$ & & \\
+Distance, Pendulum & state only & $3.4\times10^{-3}$ & & \\
+\midrule
+Version, Lorenz-63 & TabPFN v2 & $7.2\times10^{-3}$ & 30.0 & \\
+Version, Lorenz-63 & TabPFN-3.5-fast & 0.025 & 21.7 & \\
+Version, Lorenz-63 & TabPFN-3.5 & 0.020 & 15.2 & \\
+Version, Pendulum & TabPFN v2 & $3.9\times10^{-3}$ & 0.044 & \\
+Version, Pendulum & TabPFN-3.5-fast & $3.5\times10^{-3}$ & 0.075 & \\
+Version, Pendulum & TabPFN-3.5 & $2.4\times10^{-3}$ & 0.043 & \\
+Version, Hopper & TabPFN v2 & 1.39 & 5.95 & \\
+Version, Hopper & TabPFN-3.5-fast & 1.35 & 6.14 & \\
+Version, Hopper & TabPFN-3.5 & 0.999 & 8.12 & \\
+Version, HalfCheetah & TabPFN v2 & 0.660 & 0.597 & \\
+Version, HalfCheetah & TabPFN-3.5-fast & 0.692 & 0.511 & \\
+Version, HalfCheetah & TabPFN-3.5 & 0.590 & 0.525 & \\
+\bottomrule
+\end{tabular}

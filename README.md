@@ -1,143 +1,72 @@
-<div align="center">
+# In-Context World Models
 
-# Retrieve, Then Roll Out
+Code, archived results, figures, tables, and LaTeX for **Retrieve, Then Roll Out: Context Selection for In-Context World Models**.
 
-### Context selection for in-context world models
+**Nouar AlDahoul and Yasir Zaki — New York University Abu Dhabi**
 
-**Nouar AlDahoul** · **Yasir Zaki** · New York University Abu Dhabi
+The study compares sliding and fixed recent windows, random context, a capped full pool, and transitions retrieved around each rollout query. Retrieval improves several rollout tasks; smooth noise-free systems, higher-dimensional dynamics, observation noise, and closed-loop control expose its limits.
 
-![status](https://img.shields.io/badge/paper-in%20preparation%20for%20ICWM%202027-6250d6)
-![python](https://img.shields.io/badge/python-3.11-2a78d6)
-![tabpfn](https://img.shields.io/badge/TabPFN-v2%20%7C%20v3.5%20%7C%20v3.5--fast-1baf7a)
-![mujoco](https://img.shields.io/badge/MuJoCo-4.0-eb6834)
-![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![Model and context comparisons](figures/regime.png)
 
-<img src="demo/walker2d_s0_pred.gif" width="95%" alt="Walker2d: real motion vs. TabPFN with retrieved context vs. TabPFN with the recent window"/>
+The proposed contribution is context selection. **(Ours)** marks foundation models with the proposed retrieval context. The experimental **DynaPFN-style** model adapts the authors' feature library to one-step prediction, omits the timestamp input, and uses TabPFN v2 with one estimator. The **parroting-style** baseline copies one nearest state increment rather than a multi-step motif continuation. Sources and implementation differences are stated in the paper.
 
-<sub><b>Walker2d, open-loop rollout from the same start with the same recorded actions</b> (5× slow motion).
-Left: real motion · Middle: TabPFN + <b>retrieved context (ours)</b> · Right: TabPFN + fixed recent window.
-Error after 100 steps: <b>1.71</b> vs 30.3.</sub>
+## Qualitative rollouts
 
-</div>
+Real motion, TabPFN with retrieval, and TabPFN with the fixed recent window use the same rollout start and recorded actions. These examples are separate from the seed-aggregated performance summaries.
 
----
+![Walker2d rollout](demo/walker2d_s0_pred.gif)
 
-## TL;DR
+[Hopper animation](demo/hopper_s0_pred.gif) · [HalfCheetah animation](demo/halfcheetah_s0_pred.gif) · [Videos and example metrics](demo/)
 
-Pretrained tabular foundation models such as [TabPFN](https://github.com/PriorLabs/TabPFN) can act as
-**training-free world models**: given observed transitions in context, they predict the next state of a
-dynamical system. With the usual *recent-window* context their rollouts drift and collapse.
-**We show that *which* transitions enter the context matters more than how many:** retrieving the
-transitions nearest to the current state, and re-selecting them at every rollout step, turns in-context
-foundation models into accurate world models — at a cost that stays constant as data grow.
+## Regenerate the paper assets
 
-## Highlights
-
-| | Result |
-|---|---|
-| 🎯 **Retrieval fixes rollouts** | vs the sliding recent window of prior work (Lee et al., 2026): **123×** lower error on Hopper, **11.9×** on Walker2d, **8274×** on Lorenz-63 (10/10 seeds each). Even vs a stronger, fixed recent window: **315×** on Lorenz-63, **7.9×** on Hopper |
-| 🤖 **Beats a classic local GP where it matters** | **8.2×** on Hopper, **4.5×** on Walker2d, **3.2×** on real river flow (CAMELS, 17/18 basins) |
-| 🧱 **Explains when the GP wins** | GP is 93× better on a smooth noise-free pendulum — add impacts and **ours wins 12×** (5/5 seeds) |
-| 🔀 **Counterfactual action effects** | 5% exploratory data roughly halves the action-effect error with retrieval; the recent window never benefits |
-| ⏱️ **Constant cost** | full-pool context grows from 3.9 s to **352 s** per step as the pool grows to 75k transitions; retrieval stays at **4–8 s** and **0.9 GB** |
-| 🔁 **General** | holds for TabPFN v2 / v3.5 / v3.5-fast and DynaPFN-style features; 9 systems from chaos to robots to hydrology |
-
-## More rollouts
-
-<table>
-<tr>
-<td align="center" width="50%"><img src="demo/hopper_s0_pred.gif" width="100%"/><br/><sub><b>Hopper</b> (5× slow motion) · error after 100 steps <b>1.96</b> vs 5.37</sub></td>
-<td align="center" width="50%"><img src="demo/halfcheetah_s0_pred.gif" width="100%"/><br/><sub><b>HalfCheetah</b> (real time) · 0.32 vs 0.48 — a periodic gait keeps the recent window relevant</sub></td>
-</tr>
-</table>
-
-Full-resolution videos and per-horizon errors: [`demo/`](demo/).
-
-## Where foundation models win
-
-<p align="center"><img src="paper/figures/regime.png" width="95%"/></p>
-
-**(a)** TabPFN with retrieved context vs the sliding window of Lee et al. (purple) and a fixed recent window (orange). **(b)** Local Gaussian process vs our
-foundation models, both with retrieved context — the GP wins only on noise-free simulated ODEs.
-
-<p align="center"><img src="paper/figures/robots.png" width="95%"/></p>
-
-Rollout error over the horizon on D4RL locomotion (left) and the distribution of Nash–Sutcliffe
-efficiency over 18 CAMELS river basins (right): solid = ours, dashed = baselines.
-
-<details>
-<summary><b>More figures</b> (noise × impacts, cost, counterfactuals, diagnostics)</summary>
-
-<p align="center"><img src="paper/figures/wall.png" width="90%"/></p>
-<p align="center"><img src="paper/figures/scaling.png" width="90%"/></p>
-<p align="center"><img src="paper/figures/counterfactual.png" width="90%"/></p>
-<p align="center"><img src="paper/figures/diagnostics.png" width="90%"/></p>
-
-</details>
-
-## Honest limitations
-
-- On **smooth, noise-free ODEs** a local Gaussian process is more accurate (TabPFN has a precision floor).
-- On **Lorenz-96**, retrieved contexts become too narrow and a larger context is better.
-- With a very large pool, the **full pool can be more accurate** — at 48× the cost per step.
-- **Closed-loop control** with a sampling-based planner stays far below the true-dynamics planner on the
-  D4RL robots (which itself falls on Hopper): retrieval improves prediction there, not control.
-
-## Quick start
+From the repository root:
 
 ```bash
-git clone https://github.com/Nouar-NYUAD/retrieve-then-rollout.git
-cd retrieve-then-rollout/code
-
-# regenerate every table, figure and number of the paper from the raw results
-# (writes paper/tables, paper/figures and paper/numbers.tex; `git status` stays clean)
-mkdir -p results && tar xzf ../results/results_jsons.tar.gz -C results
+python -m pip install -r requirements-assets.txt
+python -c "import tarfile; tarfile.open('results/results_jsons.tar.gz').extractall('code/results', filter='data')"
+cd code
 python paper_assets.py
-
-# one experiment: TabPFN on Hopper with retrieved vs recent-window context
-python study.py --system hopper --seed_ids 0 --models tabpfn --strategies retrieval recent \
-    --H 100 --n_train 10 --t0_min 100 --horizon 100 --n_starts 3 --data_dir /path/to/d4rl_npz --out hopper_s0.json
+python verify_assets.py
 ```
 
-**Environment** (NVIDIA A100 80 GB): Python 3.11.17, `tabpfn==9.2.0` (TabPFN v2, v3.5 and v3.5-fast
-weights), `torch==2.14.1` (CUDA 13.0), `numpy==2.4.6`, `scipy==1.17.1`, `scikit-learn==1.9.1`,
-`matplotlib==3.11.2`; for the robots `gymnasium==1.4.0`, `mujoco==4.0.1`, `imageio==2.38.1`.
-**Data:** D4RL `hopper / halfcheetah / walker2d-medium-v2` and 18 CAMELS basins, prepared with
-`code/prep_data.py` (public datasets, not redistributed here).
+The generator writes `numbers.tex`, eight generated tables, ten statistical figures in PDF and PNG, and three snapshot PNGs. Snapshots export the specified frames from archived MP4 files; they do not rerun MuJoCo. `imageio-ffmpeg` supplies FFmpeg, or set `FFMPEG_BINARY` to an existing executable.
 
-## Repository layout
+All 485 numerical macros reproduced the pre-audit values after removal of duplicate and unused result rows. `results/manifest.json` records archive and member hashes. The independent verifier checks integrity, rollout uniqueness, headline ratios, citation keys, numerical macros, and figure/table mentions.
 
-| Path | Content |
+Compile `main.tex` with a standard LaTeX/BibTeX build or `tectonic main.tex`. The complete root layout is shared with the [Overleaf project](https://www.overleaf.com/project/6af846e0c678325bec47099a), where `main.tex` remains the main document. PDF figures serve LaTeX; PNGs serve web previews. GIFs serve animation previews; MP4s are the snapshot sources.
+
+## Experiments and data
+
+`code/study.py` runs open-loop experiments; `mpc.py` and `cheetah_mpc.py` run planning; `counterfactual.py` tests action effects; `scaling.py` measures scaling; and `diag.py` runs diagnostics. `pilot.py` provides the original simulators and shared model wrappers. `jobs/` contains task lists and cluster launchers whose environment and data paths must be adapted locally. `code/regtest/` and `code/cheetah_test.py` contain correctness checks supporting these experiments.
+
+The archive contains experiment arguments and measured results, not the original D4RL/CAMELS input datasets or model weights. Obtain those datasets from the [D4RL project](https://github.com/Farama-Foundation/D4RL) and [NCAR CAMELS archive](https://doi.org/10.5065/D6MW2F4D), and use `code/prep_data.py` to rerun experiments. Synthetic trajectories are generated by the code. Regenerating assets from the archive requires no GPU, input datasets, or pretrained weights. The audit regenerated archived results and did not repeat the GPU experiments.
+
+The originally recorded experiment environment was Python 3.11.17, `tabpfn==9.2.0`, `torch==2.14.1` (CUDA 13.0), `numpy==2.4.6`, `scipy==1.17.1`, `scikit-learn==1.9.1`, and `matplotlib==3.11.2`; robot experiments also used `gymnasium==1.4.0`, `mujoco==4.0.1`, and `imageio==2.38.1`. Separate asset requirements record the final regeneration environment.
+
+Seeds are the unit of analysis. Rollout errors are geometrically averaged over starts before seed-level comparisons. Paired error factors are medians of per-seed ratios unless stated otherwise. Divergence and extreme negative CAMELS NSE use the reporting rules disclosed in the manuscript. Retrieval bounds the model context, while exact nearest-neighbour search still scans the pool; total cost is not asymptotically constant.
+
+## Files
+
+| Path | Purpose |
 |---|---|
-| [`paper/`](paper/) | LaTeX source of the paper, identical to the Overleaf project: `main.tex`, `references.bib`, `checklist.tex`, `icwm.sty`, and the generated `numbers.tex`, `tables/` and `figures/` |
-| [`code/study.py`](code/study.py) | Main experiment: pools, context strategies (recent / random / full / retrieval), all models, rollouts, metrics |
-| [`code/pilot.py`](code/pilot.py) | Simulators, model wrappers, context selection |
-| [`code/mpc.py`](code/mpc.py), [`code/cheetah_mpc.py`](code/cheetah_mpc.py) | CEM model-predictive control: cart-pole, acrobot, MuJoCo robots |
-| [`code/counterfactual.py`](code/counterfactual.py) | Counterfactual action-effect test with the simulator as ground truth |
-| [`code/scaling.py`](code/scaling.py) | Cost and accuracy of retrieval vs the full pool as data grow |
-| [`code/predict_video.py`](code/predict_video.py) | The prediction-comparison videos above and the MuJoCo snapshots in the paper |
-| [`code/diag.py`](code/diag.py) | Diagnostics: precision floor, context width, contact transitions |
-| [`code/paper_*.py`](code/), [`code/analyze_full.py`](code/analyze_full.py) | Seed-level analysis, every table, figure and number in the paper; [`code/expand_paper.py`](code/expand_paper.py) prints the text with every number filled in |
-| [`code/regtest/`](code/regtest/) | Correctness checks (simulator consistency, GP fixes, counterfactual metrics, …) |
-| [`jobs/`](jobs/) | Slurm job scripts and task lists (NYU Abu Dhabi Jubail HPC) |
-| [`results/`](results/) | Raw result files of every experiment in the paper (one JSON per task, in `results_jsons.tar.gz`) |
+| `main.tex`, `references.bib`, `checklist.tex`, `icwm.sty` | Manuscript, bibliography, checklist, conference style |
+| `numbers.tex`, `tables/`, `figures/` | Generated numbers and publication assets |
+| `code/` | Experiments, analysis, regeneration, verification |
+| `results/` | Cleaned result archive and integrity manifest |
+| `demo/` | Example videos, previews, and example metrics |
+| `jobs/` | Reported-experiment task lists and cluster launchers |
 
-Seeds are the unit of analysis: rollout starts of a seed are averaged (geometric mean), and methods are
-compared with paired Wilcoxon signed-rank tests over seeds.
-
-## Citation
+## Citation and licenses
 
 ```bibtex
 @misc{aldahoul2026retrieve,
-  title  = {Retrieve, Then Roll Out: Context Selection for In-Context World Models},
+  title = {Retrieve, Then Roll Out: Context Selection for In-Context World Models},
   author = {AlDahoul, Nouar and Zaki, Yasir},
-  year   = {2026},
-  note   = {In preparation for ICWM 2027}
+  year = {2026},
+  note = {Manuscript in preparation for ICWM 2027},
+  url = {https://github.com/Nouar-NYUAD/In-Context-World-Models}
 }
 ```
 
-## License
-
-Code released under the [MIT license](LICENSE). The DynaPFN-style baseline re-implements the feature
-library of [DynaPFN](https://github.com/chiararov/DynaPFN) (MIT). D4RL, CAMELS, TabPFN, Gymnasium and
-MuJoCo are used under their own licenses.
+Code is released under the [MIT license](LICENSE). The DynaPFN-style adaptation follows the [authors' MIT-licensed code](https://github.com/chiararov/DynaPFN). Third-party datasets, software, and pretrained weights retain their licenses; see the manuscript's asset checklist and original providers.

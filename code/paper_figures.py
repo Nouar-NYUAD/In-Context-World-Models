@@ -1,10 +1,10 @@
 """Paper figures (vector PDF) from the result files - same loading / per-seed rules as the tables
 (paper_tables_full.py, analyze_full.py). Every method keeps one colour + marker in every figure
 (validated categorical palette, fixed order); in-context foundation models with retrieved context
-(ours) are solid, baselines dashed. Ratios are paired per seed (median of per-seed ratios).
+(Ours) are solid, baselines dashed. Ratios are paired per seed (median of per-seed ratios).
 Main text: regime (where retrieval / the foundation model wins), robots, noise, planning,
 counterfactual, diagnostics. Appendix: synthetic curves, precision floor.
-Usage: python paper_figures.py   (from pilot/; writes paper/figures/*.pdf, *.png and macros)"""
+Usage: python paper_figures.py   (from code/; writes figures/*.pdf, *.png and macros)"""
 import glob
 import json
 from collections import defaultdict
@@ -29,8 +29,8 @@ plt.rcParams.update({"font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8,
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100",
                                                      "#e87ba4", "#008300", "#6250d6")
 STY = {  # model / context -> (label, colour, marker, ours)
-    "tab_ret": ("TabPFN + retrieval (ours)", BLUE, "o", True),
-    "dyna_ret": ("DynaPFN + retrieval (ours)", MAGENTA, "v", True),
+    "tab_ret": ("TabPFN + retrieval (Ours)", BLUE, "o", True),
+    "dyna_ret": ("DynaPFN-style + retrieval (Ours)", MAGENTA, "v", True),
     "tab_full": ("TabPFN, full pool", AQUA, "^", False),
     "tab_recent": ("TabPFN, recent window", ORANGE, "s", False),
     "gp_ret": ("Local GP (GP + retrieval)", YELLOW, "D", False),
@@ -150,9 +150,9 @@ def fig_regime(rows, macros):
                 macros[f"{key}GPOver{tag}"] = f"{r:.1f}"
                 macros[f"{key}GPOver{tag}Better"] = f"{b}/{nn}"
                 macros[f"{key}GPBetterThan{tag}"] = f"{1 / r:.0f}" if r < 0.1 else f"{1 / r:.1f}"
-    for a_, xl, ttl, ticks in [(ax, "error ratio: window / retrieval", "(a) TabPFN: retrieval vs recent windows",
+    for a_, xl, ttl, ticks in [(ax, "error ratio: window / retrieval", "(a) TabPFN: retrieval vs windows",
                                 [0, 1, 2, 3, 4]),
-                               (bx, "error ratio: local GP / ours", "(b) Foundation model vs local GP",
+                               (bx, "error ratio: local GP / ours", "(b) Foundation models vs GP",
                                 [-3, -2, -1, 0, 1])]:
         a_.axvline(0, color=INK, lw=0.9)
         a_.set_title(ttl, loc="left"); a_.set_xlabel(xl); a_.grid(axis="y", visible=False)
@@ -161,7 +161,7 @@ def fig_regime(rows, macros):
         for g0, g1 in [(-0.5, 3.5), (5.5, n - 0.5)]:
             a_.axhspan(g0, g1, color=SHADE, zorder=0, lw=0)
     ax.set_xlim(-1.0, 5.0); bx.set_xlim(-4.0, 1.5)   # room for the seed counts of bars below 1
-    ax.text(5.0, -0.95, "retrieval (ours) better " + RIGHT, ha="right", fontsize=6.5)
+    ax.text(5.0, -0.95, "retrieval (Ours) better " + RIGHT, ha="right", fontsize=6.5)
     bx.text(1.5, -0.95, "ours better " + RIGHT, ha="right", fontsize=6.5)
     bx.text(-4.0, -0.95, LEFT + " local GP better", ha="left", fontsize=6.5)
     ax.set_yticks(range(n)); ax.set_yticklabels([r[0] for r in REGIME_ROWS]); ax.invert_yaxis()
@@ -172,10 +172,10 @@ def fig_regime(rows, macros):
                 color=MUTED, ha="center", va="center", style="italic")
     fig.tight_layout(rect=(0, 0.035, 1, 1))
     ax.legend([Line2D([], [], color=VIOLET, lw=6), Line2D([], [], color=ORANGE, lw=6)],
-              ["vs sliding window (Lee et al.)", "vs fixed window"], loc="upper center", ncol=2,
-              frameon=False, bbox_to_anchor=(0.45, -0.17), handlelength=1.2, columnspacing=0.8)
+              ["vs sliding window (Lee et al.)", "vs fixed recent window"], loc="upper center", ncol=1,
+              frameon=False, bbox_to_anchor=(0.5, -0.17), handlelength=1.2, columnspacing=0.8)
     bx.legend([Line2D([], [], color=BLUE, lw=6), Line2D([], [], color=MAGENTA, lw=6)],
-              ["TabPFN (ours)", "DynaPFN (ours)"], loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.55, -0.17),
+              ["TabPFN (Ours)", "DynaPFN-style (Ours)"], loc="upper center", ncol=1, frameon=False, bbox_to_anchor=(0.5, -0.17),
               handlelength=1.2, columnspacing=0.8)
     save(fig, "regime")
 
@@ -234,27 +234,26 @@ def fig_planning():
         for r in json.load(open(f))["results"]:
             acc[(r["task"], r["model"], r["strategy"])].append(r["frac_upright"])
     bars = [("oracle", "-", "Planner with\ntrue dynamics", "#b9b8b0", None),
-            ("tabpfn", "trajretrieval", "TabPFN, traj.\nretrieval (ours)", BLUE, None),
-            ("tabpfn", "retrieval", "TabPFN,\nretrieval (ours)", BLUE, None),
+            ("tabpfn", "trajretrieval", "TabPFN, traj.\nretrieval (Ours)", BLUE, None),
+            ("tabpfn", "retrieval", "TabPFN,\nretrieval (Ours)", BLUE, None),
             ("tabpfn", "random", "TabPFN,\nrandom context", BLUE, "///"),
             ("tabpfn", "recent", "TabPFN,\nrecent window", ORANGE, "///"),
             ("locallin", "trajretrieval", "Local linear,\ntraj. retrieval", VIOLET, None),
             ("locallin", "recent", "Local linear,\nrecent window", VIOLET, "///")]
-    fig, axs = plt.subplots(1, 2, figsize=(6.5, 2.35), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(6.5, 3.35), sharey=True)
     for ax, (task, name) in zip(axs, [("cartpole", "Cart-pole swing-up"), ("acrobot", "Acrobot swing-up")]):
         for k, (m, st, lab, c, hatch) in enumerate(bars):
             v = acc.get((task, m, st), [])
             if not v:
-                ax.text(k, 0.02, "running", rotation=90, fontsize=6.3, color=MUTED, ha="center", va="bottom")
                 continue
-            ax.bar(k, np.mean(v), width=0.72, color=c if hatch is None else "white", edgecolor=c, hatch=hatch, lw=1.2)
-            ax.scatter(k + np.linspace(-0.15, 0.15, len(v)), v, s=7, color=INK, zorder=3, lw=0)
-        ax.set_xticks(range(len(bars)))
-        ax.set_xticklabels([b[2].replace("\n", " ") for b in bars], fontsize=6.3, rotation=32, ha="right",
-                           rotation_mode="anchor")
-        ax.set_title(name, loc="left"); ax.set_ylim(0, 1); ax.grid(axis="x", visible=False)
-    axs[0].set_ylabel("fraction of time upright")
-    fig.tight_layout(w_pad=0.6)
+            ax.barh(k, np.mean(v), height=0.65, color=c if hatch is None else "white", edgecolor=c, hatch=hatch, lw=1.2)
+            ax.scatter(v, k + np.linspace(-0.12, 0.12, len(v)), s=9, color=INK, zorder=3, lw=0)
+        ax.set_yticks(range(len(bars)))
+        ax.set_yticklabels([b[2].replace("\n", " ") for b in bars], fontsize=7.0)
+        ax.set_title(name, loc="left"); ax.set_xlim(0, 1); ax.grid(axis="y", visible=False)
+        ax.set_xlabel("fraction of time upright")
+    axs[0].invert_yaxis()
+    fig.tight_layout(w_pad=1.0)
     save(fig, "planning")
 
 
@@ -281,20 +280,20 @@ def fig_counterfactual(macros):
              ("recent", "tabpfn", "tab_recent"), ("trained", "mlp", "mlp")]
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(6.5, 2.35), gridspec_kw=dict(width_ratios=[2.2, 1]))
     for st, m, k in arms_:
-        y = np.maximum([C.get((x, st, m), {}).get("uniform", np.nan) for x, _ in xs], 3e-3)
+        y = [C.get((x, st, m), {}).get("uniform", np.nan) for x, _ in xs]
         ax.plot(range(len(xs)), y, **style(k))
     ax.axhline(1, color=INK, lw=0.9, ls=":"); ax.text(len(xs) - 1, 1.12, "ignores the action", fontsize=6.5, ha="right")
-    ax.set_xticks(range(len(xs))); ax.set_xticklabels([l for _, l in xs]); ax.set_yscale("log"); ax.set_ylim(2e-3, 5)
+    ax.set_xticks(range(len(xs))); ax.set_xticklabels([l for _, l in xs]); ax.set_yscale("log"); ax.set_ylim(1e-3, 5)
     ax.set_xlabel("exploration noise of the data-collecting controller")
     ax.set_ylabel("error of predicted action effect"); ax.set_title("(a) Effect of unseen actions vs exploration", loc="left")
     for i, (st, m, k) in enumerate(arms_):
         c = STY[k][1]
         v0 = C.get(("g1_s0", st, m), {}).get("uniform", np.nan); v1 = C.get(("g1_s0_ex", st, m), {}).get("uniform", np.nan)
         bx.bar(i - 0.19, v0, width=0.36, color="white", edgecolor=c, lw=1.2)
-        bx.bar(i + 0.19, max(v1, 3e-3), width=0.36, color=c, edgecolor=c)
-    bx.set_yscale("log"); bx.set_ylim(2e-3, 5); bx.axhline(1, color=INK, lw=0.9, ls=":")
+        bx.bar(i + 0.19, v1, width=0.36, color=c, edgecolor=c)
+    bx.set_yscale("log"); bx.set_ylim(1e-3, 5); bx.axhline(1, color=INK, lw=0.9, ls=":")
     bx.set_xticks(range(len(arms_)))
-    bx.set_xticklabels(["TabPFN retrieval", "DynaPFN retrieval", "TabPFN full", "TabPFN recent", "MLP"],
+    bx.set_xticklabels(["TabPFN retrieval (Ours)", "DynaPFN-style retrieval (Ours)", "TabPFN full", "TabPFN recent", "MLP"],
                        fontsize=6.3, rotation=32, ha="right", rotation_mode="anchor")
     nice_log_y(ax); nice_log_y(bx)
     bx.set_title("(b) No exploration + 5% random actions", loc="left", fontsize=7.5); bx.grid(axis="x", visible=False)
@@ -322,7 +321,7 @@ def control_table(macros):
             acc[(env, r["controller"], r["strategy"])].append((r["distance"], r.get("steps_alive", r["T"]), r["T"]))
             if env == "halfcheetah" and r["controller"] == "tabpfn":
                 sec.append(r["secs_per_step"])
-    arms_ = [("Planner with the true dynamics", "oracle", "-"), (r"\textbf{TabPFN, trajectory retrieval (ours)}", "tabpfn", "trajretrieval"),
+    arms_ = [("Planner with the true dynamics", "oracle", "-"), (r"\textbf{TabPFN, trajectory retrieval (Ours)}", "tabpfn", "trajretrieval"),
              ("TabPFN, recent window", "tabpfn", "recent"), ("TabPFN, random context", "tabpfn", "random"),
              ("Trained MLP", "mlp", "-"), ("Random actions", "random", "-")]
     L = [r"\begin{tabular}{lccc}", r"\toprule",
@@ -331,9 +330,9 @@ def control_table(macros):
     for lab, c, st in arms_:
         hc = acc.get(("halfcheetah", c, st), []); hp = acc.get(("hopper", c, st), [])
         f = lambda v, i, d: (PT.minus(f"{np.mean([x[i] for x in v]):.{d}f}") + f" ({len(v)})" if v else "--")
-        L.append(f"{lab} & {f(hc, 0, 2)} & {f(hp, 0, 2)} & {f(hp, 1, 0)} \\\\")
+        L.append(f"{PT.row_label(lab)} & {f(hc, 0, 2)} & {f(hp, 0, 2)} & {f(hp, 1, 0)} \\\\")
     L += [r"\bottomrule", r"\end{tabular}"]
-    (PT.PAPER / "tables" / "control.tex").write_text("\n".join(L) + "\n")
+    (PT.PAPER / "tables" / "control.tex").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     for env, ek in (("halfcheetah", "Cheetah"), ("hopper", "Hopper")):
         for c, st, k in (("oracle", "-", "Oracle"), ("tabpfn", "trajretrieval", "Traj"), ("tabpfn", "recent", "Recent"),
                          ("mlp", "-", "MLP")):
@@ -358,7 +357,7 @@ def cf_robots(macros):
             acc[(a["system"], a["explore_frac"] > 0) + k].append(np.median(np.array(v), 0))
     med = {k: np.median(np.array(v), 0) for k, v in acc.items()}
     nseeds = {k: len(v) for k, v in acc.items()}
-    arms_ = [("TabPFN + retrieval (ours)", "retrieval", "tabpfn", True), ("DynaPFN + retrieval (ours)", "retrieval", "dynapfn", True),
+    arms_ = [("TabPFN + retrieval (Ours)", "retrieval", "tabpfn", True), ("DynaPFN-style + retrieval (Ours)", "retrieval", "dynapfn", True),
              ("TabPFN, full pool", "full", "tabpfn", False), ("TabPFN, recent window", "recent", "tabpfn", False),
              ("Trained MLP", "trained", "mlp", False)]
     systems = [("hopper", "Hopper"), ("halfcheetah", "HalfCheetah"), ("walker2d", "Walker2d")]
@@ -371,9 +370,9 @@ def cf_robots(macros):
             for ex in (False, True):
                 v = med.get((s, ex, st, m))
                 cells.append("--" if v is None else f"{v[0]:.2f}")
-        L.append((r"\textbf{" + lab + "}" if ours else lab) + " & " + " & ".join(cells) + r" \\")
+        L.append(PT.row_label(lab, ours) + " & " + " & ".join(cells) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]
-    (PT.PAPER / "tables" / "counterfactual_robots.tex").write_text("\n".join(L) + "\n")
+    (PT.PAPER / "tables" / "counterfactual_robots.tex").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     for s, key in [("hopper", "Hopper"), ("halfcheetah", "Cheetah"), ("walker2d", "Walker")]:
         for st, m, k in [("retrieval", "tabpfn", "Ret"), ("recent", "tabpfn", "Recent"), ("full", "tabpfn", "Full"),
                          ("trained", "mlp", "MLP")]:
@@ -393,17 +392,17 @@ def cf_robots(macros):
 def fig_diagnostics(macros):
     d1 = json.load(open(f"{PT.SYNC}/gp/diag_d1.json")); d2 = json.load(open(f"{PT.SYNC}/gp/diag_d2.json"))
     d3 = json.load(open(f"{PT.SYNC}/gp/diag_d3.json"))
-    fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.25))
+    fig, axs = plt.subplots(3, 1, figsize=(6.5, 5.8))
     ax = axs[0]
     bins = ["smooth (lower 50%)", "50-90%", "most abrupt 10%"]
     for sysn, ls_, nm in [("hopper", "-", "Hopper"), ("walker2d", "--", "Walker2d")]:
         for model, k in [("tabpfn", "tab_ret"), ("gp", "gp_ret")]:
             r = {x["bin"]: x[model] for x in d3 if x["diag"] == "D3" and x["system"] == sysn}
-            s = style(k); s.update(ls=ls_, label=f"{'TabPFN' if model == 'tabpfn' else 'GP'}, {nm}")
+            s = style(k); s.update(ls=ls_, label=f"{'TabPFN (Ours)' if model == 'tabpfn' else 'GP'}, {nm}")
             ax.plot(range(3), [r[b] for b in bins], **s)
     ax.set_xticks(range(3)); ax.set_xticklabels(["smooth\n50%", "middle\n40%", "abrupt\n10%"])
-    ax.set_ylabel("one-step error"); ax.set_title("(a) contact transitions", loc="left")
-    ax.legend(fontsize=5.8, frameon=False, loc="upper left", handlelength=3.4)   # long enough to show dashes
+    ax.set_ylabel("one-step error"); ax.set_title("(a) abrupt transitions", loc="left")
+    ax.legend(fontsize=7.0, frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1.0), handlelength=3.4)   # long enough to show dashes
     ax = axs[1]
     ns = [50, 100, 500, 2000]
     tt = [float(np.median([x["t_tabpfn"] for x in d1 if x["n"] == n])) for n in ns]
@@ -412,7 +411,7 @@ def fig_diagnostics(macros):
     ax.plot(ns, tg, **dict(style("gp_ret"), label="GP (marginal likelihood)"))
     ax.set_xscale("log"); ax.set_yscale("log"); nice_log_y(ax); ax.set_xlabel("training samples n")
     ax.set_ylabel("fit + predict time (s, CPU)")
-    ax.set_title("(b) cost of fitting", loc="left"); ax.legend(fontsize=5.8, frameon=False, loc="upper left")
+    ax.set_title("(b) cost of fitting", loc="left"); ax.legend(fontsize=7.0, frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1.0))
     macros["DOneTimeTabLarge"] = f"{tt[-1]:.0f}"; macros["DOneTimeGPLarge"] = f"{tg[-1]:.0f}"
     macros["DOneTimeGPSmall"] = f"{tg[0]:.0f}"; macros["DOneTimeTabSmall"] = f"{tt[0]:.0f}"
     macros["DOneTimeGPMid"] = f"{tg[2]:.0f}"; macros["DOneTimeTabMid"] = f"{tt[2]:.0f}"   # n = 500
@@ -421,12 +420,12 @@ def fig_diagnostics(macros):
         for strat, fill in [("retrieval", True), ("random", False)]:
             r = sorted([x for x in d2 if x["dim"] == 10 and x["strategy"] == strat], key=lambda x: x["H"])
             s = style(k); s.update(ls="-" if fill else "--", mfc=s["color"] if fill else "white",
-                                   label=f"{nm}, {'retrieved' if fill else 'random'}")
+                                   label=f"{nm}, {'retrieved (Ours)' if fill and model == 'tabpfn' else 'retrieved' if fill else 'random'}")
             ax.plot([x["H"] for x in r], [x[model] for x in r], **s)
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("context size H")
     ax.set_ylabel("one-step error"); ax.set_title("(c) Lorenz-96: narrow contexts", loc="left")
-    ax.legend(fontsize=5.6, frameon=False, loc="lower left", handlelength=3.4)
-    fig.tight_layout(w_pad=0.7)
+    ax.legend(fontsize=7.0, frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1.0), handlelength=3.4)
+    fig.subplots_adjust(left=0.12, right=0.64, bottom=0.08, top=0.95, hspace=0.85)
     save(fig, "diagnostics")
 
 
@@ -468,7 +467,7 @@ def fig_scaling(macros):
         return
     S = SS.summary(folder)
     fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.15))
-    for st, k, lab in [("retrieval", "tab_ret", "TabPFN + retrieval (ours), 100 rows"), ("full", "tab_full", "TabPFN, full pool")]:
+    for st, k, lab in [("retrieval", "tab_ret", "TabPFN + retrieval (Ours), 100 rows"), ("full", "tab_full", "TabPFN, full pool")]:
         pts = sorted((r["pool_rows"], r) for (n, s), r in S.items() if s == st and "pool_rows" in r)
         if not pts:
             continue

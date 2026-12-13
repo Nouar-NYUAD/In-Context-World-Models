@@ -1,0 +1,13 @@
+\begin{tabular}{lccc}
+\toprule
+ & HalfCheetah & \multicolumn{2}{c}{Hopper} \\
+Planner model and context & distance (m) & distance (m) & steps before falling \\
+\midrule
+Planner with the true dynamics & 25.56 (3) & 2.00 (3) & 142 (3) \\
+\textbf{TabPFN, trajectory retrieval (Ours)}~\citep{hollmann2025accurate,jaeger2026tabpfn35} & 1.43 (3) & 1.26 (2) & 106 (2) \\
+TabPFN, recent window~\citep{hollmann2025accurate,jaeger2026tabpfn35} & 2.40 (3) & 1.28 (2) & 106 (2) \\
+TabPFN, random context~\citep{hollmann2025accurate,jaeger2026tabpfn35} & 2.17 (3) & 1.10 (2) & 102 (2) \\
+Trained MLP~\citep{hastie2009elements} & $-2.86$ (3) & 0.22 (3) & 33 (3) \\
+Random actions & $-0.07$ (3) & 0.02 (3) & 41 (3) \\
+\bottomrule
+\end{tabular}

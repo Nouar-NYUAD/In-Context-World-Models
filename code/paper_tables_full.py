@@ -13,7 +13,7 @@ from scipy.stats import wilcoxon
 
 import analyze_full as A
 
-PAPER = Path(__file__).resolve().parent.parent / "paper"
+PAPER = Path(__file__).resolve().parent.parent
 SYNC = "results/sync"
 
 
@@ -69,7 +69,7 @@ def table(path, cols, arms, T_by_col, fmt_by_col, best_by_col, seeds=None):
         L.append(row_label(label, ours) + " & " + " & ".join(cells) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]
     (PAPER / "tables").mkdir(parents=True, exist_ok=True)
-    (PAPER / "tables" / path).write_text("\n".join(L) + "\n")
+    (PAPER / "tables" / path).write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     return vals
 
 
@@ -96,9 +96,26 @@ CITE = {"Local GP (GP + retrieval)": r"~\citep{nguyentuong2009local,gramacy2015l
         "DynaPFN, full pool": r"~\citep{roverato2026dynapfn}"}
 
 
-def row_label(label, ours):
-    """bold + (ours) for our rows; citation for external baselines"""
-    return (r"\textbf{" + label + " (ours)}") if ours else label + CITE.get(label, "")
+def row_label(label, ours=False):
+    """Consistent attribution of the model and explicit marking of our context methods."""
+    if label.startswith(r"\textbf{") and label.endswith("}"):
+        label = label[len(r"\textbf{"):-1]
+    ours = ours or "(ours)" in label.lower()
+    label = label.replace(" (ours)", "").replace(" (Ours)", "")
+    cite = CITE.get(label, "")
+    if label.startswith("TabPFN"):
+        cite = r"~\citep{hollmann2025accurate,jaeger2026tabpfn35}"
+        if "sliding" in label:
+            cite = r"~\citep{jaeger2026tabpfn35,lee2026tabfmworld}"
+    elif label.startswith("DynaPFN"):
+        cite = r"~\citep{roverato2026dynapfn}"
+    elif label.startswith("Local linear"):
+        cite = r"~\citep{farmer1987predicting}"
+    elif label.startswith(("Trained MLP", "Nearest-neighbour")):
+        cite = r"~\citep{hastie2009elements}"
+    label = label.replace("DynaPFN", "DynaPFN-style")
+    label = label.replace("Context parroting (retrieval)", "1-NN copying (parroting-style)")
+    return (r"\textbf{" + label + " (Ours)}" if ours else label) + cite
 
 
 RET, REC, FULL = ("retrieval", 100, "tabpfn"), ("recent", 100, "tabpfn"), ("full", 0, "tabpfn")
@@ -191,7 +208,7 @@ def ablations(macros, rows):
     d4rl = ("hopper", "halfcheetah", "walker2d")
     g = lambda c, arm: med(T1 if c.startswith(d4rl) else T3, c, arm, seeds)[0]
     L = [r"\begin{tabular}{llccc}", r"\toprule",
-         r"Ablation & Setting & \textbf{TabPFN + retrieval (ours)} & Recent window & Full pool \\", r"\midrule"]
+         r"Ablation & Setting & \textbf{TabPFN + retrieval (Ours)} & Recent window & Full pool \\", r"\midrule"]
     for sys_, name in [("lorenz", "Lorenz-63"), ("pendulum", "Pendulum")]:
         for nt in (1, 4, 16):
             L.append(rf"Pool size, {name} & {nt} training traj. & " + " & ".join(fmt(g(f"{sys_}+nt{nt}", a)) for a in (RET, REC, FULL)) + r" \\")
@@ -214,7 +231,7 @@ def ablations(macros, rows):
             if np.all(np.isfinite(vs)):
                 L.append(rf"Version, {name} & {vlab} & {fmt(vs[0])} & {fmt(vs[1])} & \\")
     L += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables" / "ablation.tex").write_text("\n".join(L) + "\n")
+    (PAPER / "tables" / "ablation.tex").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     for sys_, k in [("lorenz", "Lorenz"), ("pendulum", "Pendulum")]:
         macros[f"PoolOne{k}"] = fmt(g(f"{sys_}+nt1", RET)); macros[f"PoolSixteen{k}"] = fmt(g(f"{sys_}+nt16", RET))
     macros["DistHopperStd"] = fmt(g("hopper+nt10", RET)); macros["DistHopperRaw"] = fmt(g("hopper+metric=raw+nt10", RET))
@@ -226,9 +243,9 @@ def planning(macros):
         for r in json.load(open(f))["results"]:
             acc[(r["task"], r["model"], r["strategy"])].append((r["seed"], r["frac_upright"]))
     arms = [("Planner with the true dynamics", "oracle", "-"),
-            (r"\textbf{TabPFN, trajectory retrieval (ours)}", "tabpfn", "trajretrieval"),
-            (r"\textbf{TabPFN, retrieval (ours)}", "tabpfn", "retrieval"),
-            (r"\textbf{TabPFN, hybrid (ours)}", "tabpfn", "hybrid"), ("TabPFN, recent window", "tabpfn", "recent"),
+            (r"\textbf{TabPFN, trajectory retrieval (Ours)}", "tabpfn", "trajretrieval"),
+            (r"\textbf{TabPFN, retrieval (Ours)}", "tabpfn", "retrieval"),
+            (r"\textbf{TabPFN, hybrid (Ours)}", "tabpfn", "hybrid"), ("TabPFN, recent window", "tabpfn", "recent"),
             ("TabPFN, random context", "tabpfn", "random"),
             ("Local linear, trajectory retrieval", "locallin", "trajretrieval"),
             ("Local linear, retrieval", "locallin", "retrieval"), ("Local linear, recent window", "locallin", "recent"),
@@ -239,9 +256,9 @@ def planning(macros):
         for task in ("cartpole", "acrobot"):
             v = acc.get((task, m, st), [])
             cells.append(f"{np.mean([u for _, u in v]):.2f} ({len({s for s, _ in v})})" if v else "--")
-        L.append(lab + CITE.get(lab, "") + " & " + " & ".join(cells) + r" \\")
+        L.append(row_label(lab) + " & " + " & ".join(cells) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables" / "planning.tex").write_text("\n".join(L) + "\n")
+    (PAPER / "tables" / "planning.tex").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     for task, k in (("cartpole", "Cartpole"), ("acrobot", "Acrobot")):
         for lab, m, st in [("Oracle", "oracle", "-"), ("TabRet", "tabpfn", "retrieval"), ("TabTraj", "tabpfn", "trajretrieval"),
                            ("TabRecent", "tabpfn", "recent"), ("TabRandom", "tabpfn", "random"),
@@ -278,7 +295,7 @@ def diagnostics(macros):
     for func, lab in [("linear", "Linear"), ("sine", "Sine"), ("lorenz_quadratic", "Lorenz quadratic")]:
         L.append(lab + " & " + " & ".join(fmt(g1[(func, n)][m]) for n in (50, 2000) for m in ("tabpfn", "gp")) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables" / "precision.tex").write_text("\n".join(L) + "\n")
+    (PAPER / "tables" / "precision.tex").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
 
 
 def all_tables(macros):

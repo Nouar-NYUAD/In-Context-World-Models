@@ -15,8 +15,6 @@ Adds to the pilot (pilot.py stays frozen for reproducibility):
                      default = TabPFN default).
             dynapfn: DynaPFN-style baseline (feature library G, absolute targets, TabPFN v2, 1
                      estimator), usable with any context strategy.
-            tabpfn_stack : one TabPFN call for all state dimensions (one-hot dimension feature,
-                     per-dimension standardised targets) - cost reduction.
   protocol  pool = n_train trajectories/episodes + the test trajectory's history before t0;
             open-loop rollout with recorded actions; longer horizons via --horizon / --report_h.
 Metrics as in the pilot (normalised RMSE, valid prediction time).
@@ -272,20 +270,6 @@ class Predictor:
                 m = P.TabPFN("v2", self.seed); m.m.set_params(n_estimators=1)
                 out.append(m.fit(Fc, Xc[:, j] + Yc[:, j]).predict(Fq) - Xq[:, j])
             return np.stack(out, 1)
-        if model == "tabpfn_stack":
-            # ONE TabPFN call for all d state dimensions: each context row is repeated d times with
-            # a one-hot dimension tag; targets are standardised per dimension on the context so
-            # TabPFN's single target normalisation does not favour large-scale dimensions.
-            Xc, Yc = pool.X[idx], pool.Y[idx]; d = Yc.shape[1]
-            my, sy = Yc.mean(0), Yc.std(0) + 1e-12
-            E = np.eye(d)
-            Xs = np.vstack([np.hstack([Xc, np.repeat(E[j:j + 1], len(Xc), 0)]) for j in range(d)])
-            ys = ((Yc - my) / sy).T.ravel()
-            Xqs = np.vstack([np.hstack([Xq, np.repeat(E[j:j + 1], len(Xq), 0)]) for j in range(d)])
-            m = P.TabPFN(a.tabpfn_version, self.seed)
-            if a.tabpfn_n_estimators: m.m.set_params(n_estimators=a.tabpfn_n_estimators)
-            out = m.fit(Xs, ys).predict(Xqs).reshape(d, len(Xq)).T
-            return out * sy + my
         if model == "tabpfn" and a.tabpfn_n_estimators:
             assert a.target == "delta", "--target abs is implemented for the default TabPFN path only"
             Xc, Yc = pool.X[idx], pool.Y[idx]

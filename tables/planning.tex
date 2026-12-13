@@ -1,0 +1,16 @@
+\begin{tabular}{lcc}
+\toprule
+Planner model and context & Cart-pole & Acrobot \\
+\midrule
+Planner with the true dynamics & 0.79 (5) & 0.53 (3) \\
+\textbf{TabPFN, trajectory retrieval (Ours)}~\citep{hollmann2025accurate,jaeger2026tabpfn35} & 0.80 (3) & 0.30 (3) \\
+\textbf{TabPFN, retrieval (Ours)}~\citep{hollmann2025accurate,jaeger2026tabpfn35} & 0.80 (3) & 0.39 (3) \\
+\textbf{TabPFN, hybrid (Ours)}~\citep{hollmann2025accurate,jaeger2026tabpfn35} & 0.80 (3) & 0.38 (3) \\
+TabPFN, recent window~\citep{hollmann2025accurate,jaeger2026tabpfn35} & 0.79 (3) & 0.22 (3) \\
+TabPFN, random context~\citep{hollmann2025accurate,jaeger2026tabpfn35} & 0.80 (3) & 0.36 (3) \\
+Local linear, trajectory retrieval~\citep{farmer1987predicting} & 0.71 (5) & 0.05 (3) \\
+Local linear, retrieval~\citep{farmer1987predicting} & 0.66 (5) & 0.04 (3) \\
+Local linear, recent window~\citep{farmer1987predicting} & 0.09 (5) & 0.08 (3) \\
+Local linear, random context~\citep{farmer1987predicting} & 0.17 (5) & 0.03 (3) \\
+\bottomrule
+\end{tabular}
