@@ -133,6 +133,7 @@ def robots(macros, rows):
     for key, c in [("Hopper", "hopper+nt10"), ("Walker", "walker2d+nt10"), ("Cheetah", "halfcheetah+nt10")]:
         paired_macros(macros, f"RetVsRecent{key}", T, c, RET, REC)
         paired_macros(macros, f"DynaRetVsRecent{key}", T, c, ("retrieval", 100, "dynapfn"), ("recent", 100, "dynapfn"))
+        paired_macros(macros, f"KnnVsTabRet{key}", T, c, ("retrieval", 100, "knn"), RET)   # same retrieved context
         paired_macros(macros, f"DynaRetVsTabRet{key}", T, c, ("retrieval", 100, "dynapfn"), RET)
         paired_macros(macros, f"RetVsRandom{key}", T, c, RET, ("random", 100, "tabpfn"))   # same H, same pool
         if T.get((c, SLD)):
