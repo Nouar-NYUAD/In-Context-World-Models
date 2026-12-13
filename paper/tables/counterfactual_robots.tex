@@ -1,0 +1,12 @@
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{Hopper} & \multicolumn{2}{c}{HalfCheetah} & \multicolumn{2}{c}{Walker2d} \\
+Model and context & policy & +5\% & policy & +5\% & policy & +5\% \\
+\midrule
+\textbf{TabPFN + retrieval (ours)} & 0.09 & 0.06 & 0.46 & 0.23 & 0.56 & 0.33 \\
+\textbf{DynaPFN + retrieval (ours)} & 0.15 & 0.11 & 0.57 & 0.26 & 0.73 & 0.32 \\
+TabPFN, full pool & 0.05 & 0.03 & 0.23 & 0.17 & 0.31 & 0.19 \\
+TabPFN, recent window & 0.13 & 0.13 & 0.56 & 0.56 & 0.84 & 0.84 \\
+Trained MLP & 0.14 & 0.12 & 0.33 & 0.22 & 0.42 & 0.30 \\
+\bottomrule
+\end{tabular}

@@ -66,7 +66,7 @@ def table(path, cols, arms, T_by_col, fmt_by_col, best_by_col, seeds=None):
             x = vals[(c, label)][0]
             t = fmt_by_col[c](x) if np.isfinite(x) else "--"
             cells.append(r"\underline{" + t + "}" if best.get(c) == label else t)
-        L.append(((r"\textbf{" + label + " (ours)}") if ours else label) + " & " + " & ".join(cells) + r" \\")
+        L.append(row_label(label, ours) + " & " + " & ".join(cells) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]
     (PAPER / "tables").mkdir(parents=True, exist_ok=True)
     (PAPER / "tables" / path).write_text("\n".join(L) + "\n")
@@ -85,6 +85,22 @@ def paired_macros(macros, key, T, setting_, a, b):
     macros[key + "P"] = f"{p:.3f}" if np.isfinite(p) else "--"
 
 
+# citation of every external baseline, appended to its row label in all tables
+CITE = {"Local GP (GP + retrieval)": r"~\citep{nguyentuong2009local,gramacy2015local}",
+        "GP, recent window": r"~\citep{rasmussen2006gaussian}",
+        "Local linear (retrieval)": r"~\citep{farmer1987predicting}",
+        "Local linear, trajectory retrieval": r"~\citep{farmer1987predicting}",
+        "Context parroting (retrieval)": r"~\citep{zhang2026parroting}",
+        "TabPFN, sliding window": r"~\citep{lee2026tabfmworld}",
+        "DynaPFN, recent window": r"~\citep{roverato2026dynapfn}",
+        "DynaPFN, full pool": r"~\citep{roverato2026dynapfn}"}
+
+
+def row_label(label, ours):
+    """bold + (ours) for our rows; citation for external baselines"""
+    return (r"\textbf{" + label + " (ours)}") if ours else label + CITE.get(label, "")
+
+
 RET, REC, FULL = ("retrieval", 100, "tabpfn"), ("recent", 100, "tabpfn"), ("full", 0, "tabpfn")
 SLD = ("sliding", 100, "tabpfn")   # sliding window of Lee et al. (fills with the model's own predictions)
 
@@ -99,6 +115,8 @@ def robots(macros, rows):
             ("TabPFN + retrieval", RET, True),
             ("DynaPFN + retrieval", ("retrieval", 100, "dynapfn"), True),
             ("Local linear (retrieval)", ("retrieval", 100, "locallin"), False),
+            ("Nearest-neighbour average (retrieval)", ("retrieval", 100, "knn"), False),
+            ("Context parroting (retrieval)", ("retrieval", 100, "parrot"), False),
             ("TabPFN, full pool", FULL, False),
             ("TabPFN, random context", ("random", 100, "tabpfn"), False),
             ("Trained MLP", ("trained", 0, "mlp"), False),
@@ -220,7 +238,7 @@ def planning(macros):
         for task in ("cartpole", "acrobot"):
             v = acc.get((task, m, st), [])
             cells.append(f"{np.mean([u for _, u in v]):.2f} ({len({s for s, _ in v})})" if v else "--")
-        L.append(lab + " & " + " & ".join(cells) + r" \\")
+        L.append(lab + CITE.get(lab, "") + " & " + " & ".join(cells) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]
     (PAPER / "tables" / "planning.tex").write_text("\n".join(L) + "\n")
     for task, k in (("cartpole", "Cartpole"), ("acrobot", "Acrobot")):

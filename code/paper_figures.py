@@ -57,7 +57,8 @@ def style(key, line=True):
 
 def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight", pad_inches=0.02)
+    # no creation date in the PDF: regenerating the figures gives byte-identical files
+    fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight", pad_inches=0.02, metadata={"CreationDate": None})
     fig.savefig(FIG / f"{name}.png", dpi=160, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
@@ -159,10 +160,10 @@ def fig_regime(rows, macros):
         a_.set_xticklabels([(f"{10.0 ** t:g}" if t < 4 else "$10^4$") if t >= 0 else f"1/{10 ** -t}" for t in ticks])
         for g0, g1 in [(-0.5, 3.5), (5.5, n - 0.5)]:
             a_.axhspan(g0, g1, color=SHADE, zorder=0, lw=0)
-    ax.set_xlim(-0.6, 5.0); bx.set_xlim(-3.6, 1.5)
-    ax.text(5.0, -0.95, "retrieval better " + RIGHT, ha="right", fontsize=6.5)
+    ax.set_xlim(-1.0, 5.0); bx.set_xlim(-4.0, 1.5)   # room for the seed counts of bars below 1
+    ax.text(5.0, -0.95, "retrieval (ours) better " + RIGHT, ha="right", fontsize=6.5)
     bx.text(1.5, -0.95, "ours better " + RIGHT, ha="right", fontsize=6.5)
-    bx.text(-3.6, -0.95, LEFT + " local GP better", ha="left", fontsize=6.5)
+    bx.text(-4.0, -0.95, LEFT + " local GP better", ha="left", fontsize=6.5)
     ax.set_yticks(range(n)); ax.set_yticklabels([r[0] for r in REGIME_ROWS]); ax.invert_yaxis()
     for (y0, y1), g in [((-0.4, 3.4), "real systems"), ((3.6, 5.4), "noisy"), ((5.6, n - 0.6), "noise-free ODEs")]:
         ax.annotate("", xy=(-0.62, y0), xytext=(-0.62, y1), xycoords=("axes fraction", "data"),
@@ -174,7 +175,8 @@ def fig_regime(rows, macros):
               ["vs sliding window (Lee et al.)", "vs fixed window"], loc="upper center", ncol=2,
               frameon=False, bbox_to_anchor=(0.45, -0.17), handlelength=1.2, columnspacing=0.8)
     bx.legend([Line2D([], [], color=BLUE, lw=6), Line2D([], [], color=MAGENTA, lw=6)],
-              ["TabPFN", "DynaPFN"], loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.17))
+              ["TabPFN (ours)", "DynaPFN (ours)"], loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.55, -0.17),
+              handlelength=1.2, columnspacing=0.8)
     save(fig, "regime")
 
 
@@ -401,7 +403,7 @@ def fig_diagnostics(macros):
             ax.plot(range(3), [r[b] for b in bins], **s)
     ax.set_xticks(range(3)); ax.set_xticklabels(["smooth\n50%", "middle\n40%", "abrupt\n10%"])
     ax.set_ylabel("one-step error"); ax.set_title("(a) contact transitions", loc="left")
-    ax.legend(fontsize=5.8, frameon=False, loc="upper left")
+    ax.legend(fontsize=5.8, frameon=False, loc="upper left", handlelength=3.4)   # long enough to show dashes
     ax = axs[1]
     ns = [50, 100, 500, 2000]
     tt = [float(np.median([x["t_tabpfn"] for x in d1 if x["n"] == n])) for n in ns]
@@ -423,7 +425,7 @@ def fig_diagnostics(macros):
             ax.plot([x["H"] for x in r], [x[model] for x in r], **s)
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("context size H")
     ax.set_ylabel("one-step error"); ax.set_title("(c) Lorenz-96: narrow contexts", loc="left")
-    ax.legend(fontsize=5.6, frameon=False, loc="lower left")
+    ax.legend(fontsize=5.6, frameon=False, loc="lower left", handlelength=3.4)
     fig.tight_layout(w_pad=0.7)
     save(fig, "diagnostics")
 

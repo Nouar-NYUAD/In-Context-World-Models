@@ -4,7 +4,7 @@
 
 ### Context selection for in-context world models
 
-**Nouar AlDahoul** · New York University Abu Dhabi
+**Nouar AlDahoul** · **Yasir Zaki** · New York University Abu Dhabi
 
 ![status](https://img.shields.io/badge/paper-in%20preparation%20for%20ICWM%202027-6250d6)
 ![python](https://img.shields.io/badge/python-3.11-2a78d6)
@@ -15,7 +15,7 @@
 <img src="demo/walker2d_s0_pred.gif" width="95%" alt="Walker2d: real motion vs. TabPFN with retrieved context vs. TabPFN with the recent window"/>
 
 <sub><b>Walker2d, open-loop rollout from the same start with the same recorded actions</b> (5× slow motion).
-Left: real motion · Middle: TabPFN + <b>retrieved context (ours)</b> · Right: TabPFN + recent window (prior work).
+Left: real motion · Middle: TabPFN + <b>retrieved context (ours)</b> · Right: TabPFN + fixed recent window.
 Error after 100 steps: <b>1.71</b> vs 30.3.</sub>
 
 </div>
@@ -55,12 +55,12 @@ Full-resolution videos and per-horizon errors: [`demo/`](demo/).
 
 ## Where foundation models win
 
-<p align="center"><img src="figures/regime.png" width="95%"/></p>
+<p align="center"><img src="paper/figures/regime.png" width="95%"/></p>
 
 **(a)** TabPFN with retrieved context vs the sliding window of Lee et al. (purple) and a fixed recent window (orange). **(b)** Local Gaussian process vs our
 foundation models, both with retrieved context — the GP wins only on noise-free simulated ODEs.
 
-<p align="center"><img src="figures/robots.png" width="95%"/></p>
+<p align="center"><img src="paper/figures/robots.png" width="95%"/></p>
 
 Rollout error over the horizon on D4RL locomotion (left) and the distribution of Nash–Sutcliffe
 efficiency over 18 CAMELS river basins (right): solid = ours, dashed = baselines.
@@ -68,10 +68,10 @@ efficiency over 18 CAMELS river basins (right): solid = ours, dashed = baselines
 <details>
 <summary><b>More figures</b> (noise × impacts, cost, counterfactuals, diagnostics)</summary>
 
-<p align="center"><img src="figures/wall.png" width="90%"/></p>
-<p align="center"><img src="figures/scaling.png" width="90%"/></p>
-<p align="center"><img src="figures/counterfactual.png" width="90%"/></p>
-<p align="center"><img src="figures/diagnostics.png" width="90%"/></p>
+<p align="center"><img src="paper/figures/wall.png" width="90%"/></p>
+<p align="center"><img src="paper/figures/scaling.png" width="90%"/></p>
+<p align="center"><img src="paper/figures/counterfactual.png" width="90%"/></p>
+<p align="center"><img src="paper/figures/diagnostics.png" width="90%"/></p>
 
 </details>
 
@@ -90,6 +90,7 @@ git clone https://github.com/Nouar-NYUAD/retrieve-then-rollout.git
 cd retrieve-then-rollout/code
 
 # regenerate every table, figure and number of the paper from the raw results
+# (writes paper/tables, paper/figures and paper/numbers.tex; `git status` stays clean)
 mkdir -p results && tar xzf ../results/results_jsons.tar.gz -C results
 python paper_assets.py
 
@@ -108,17 +109,18 @@ weights), `torch==2.14.1` (CUDA 13.0), `numpy==2.4.6`, `scipy==1.17.1`, `scikit-
 
 | Path | Content |
 |---|---|
+| [`paper/`](paper/) | LaTeX source of the paper, identical to the Overleaf project: `main.tex`, `references.bib`, `checklist.tex`, `icwm.sty`, and the generated `numbers.tex`, `tables/` and `figures/` |
 | [`code/study.py`](code/study.py) | Main experiment: pools, context strategies (recent / random / full / retrieval), all models, rollouts, metrics |
 | [`code/pilot.py`](code/pilot.py) | Simulators, model wrappers, context selection |
 | [`code/mpc.py`](code/mpc.py), [`code/cheetah_mpc.py`](code/cheetah_mpc.py) | CEM model-predictive control: cart-pole, acrobot, MuJoCo robots |
 | [`code/counterfactual.py`](code/counterfactual.py) | Counterfactual action-effect test with the simulator as ground truth |
 | [`code/scaling.py`](code/scaling.py) | Cost and accuracy of retrieval vs the full pool as data grow |
-| [`code/predict_video.py`](code/predict_video.py) | The prediction-comparison videos above |
+| [`code/predict_video.py`](code/predict_video.py) | The prediction-comparison videos above and the MuJoCo snapshots in the paper |
 | [`code/diag.py`](code/diag.py) | Diagnostics: precision floor, context width, contact transitions |
-| [`code/paper_*.py`](code/), [`code/analyze_full.py`](code/analyze_full.py) | Seed-level analysis, every table, figure and number in the paper |
+| [`code/paper_*.py`](code/), [`code/analyze_full.py`](code/analyze_full.py) | Seed-level analysis, every table, figure and number in the paper; [`code/expand_paper.py`](code/expand_paper.py) prints the text with every number filled in |
 | [`code/regtest/`](code/regtest/) | Correctness checks (simulator consistency, GP fixes, counterfactual metrics, …) |
 | [`jobs/`](jobs/) | Slurm job scripts and task lists (NYU Abu Dhabi Jubail HPC) |
-| [`results/`](results/) | All raw result files (one JSON per task) |
+| [`results/`](results/) | Raw result files of every experiment in the paper (one JSON per task, in `results_jsons.tar.gz`) |
 
 Seeds are the unit of analysis: rollout starts of a seed are averaged (geometric mean), and methods are
 compared with paired Wilcoxon signed-rank tests over seeds.
@@ -128,7 +130,7 @@ compared with paired Wilcoxon signed-rank tests over seeds.
 ```bibtex
 @misc{aldahoul2026retrieve,
   title  = {Retrieve, Then Roll Out: Context Selection for In-Context World Models},
-  author = {AlDahoul, Nouar},
+  author = {AlDahoul, Nouar and Zaki, Yasir},
   year   = {2026},
   note   = {In preparation for ICWM 2027}
 }

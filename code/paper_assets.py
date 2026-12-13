@@ -14,6 +14,8 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import wilcoxon
 
+import paper_tables_full as PT
+
 PAPER = Path(__file__).resolve().parent.parent / "paper"
 VALID_GP = {"2026-11-14g", "2026-11-15h"}   # h = g + new system pendulum_box (GP code unchanged)
 
@@ -68,6 +70,8 @@ ARMS = [  # (label, strategy, H, model, ours?)
     ("Local GP (GP + retrieval)", "retrieval", 100, "gp", False),
     ("TabPFN + retrieval", "retrieval", 100, "tabpfn", True),
     ("DynaPFN + retrieval", "retrieval", 100, "dynapfn", True),
+    ("Nearest-neighbour average (retrieval)", "retrieval", 100, "knn", False),
+    ("Context parroting (retrieval)", "retrieval", 100, "parrot", False),
     ("TabPFN, full pool", "full", 0, "tabpfn", False),
     ("TabPFN, random context", "random", 100, "tabpfn", False),
     ("Trained MLP", "trained", 0, "mlp", False),
@@ -95,7 +99,7 @@ def synthetic(macros):
         for c, _ in cols:
             v = list(T.get((c, st, H, m), {}).values())
             vals.append(fmt(np.median(v)) if v else "--")
-        name = (r"\textbf{" + label + " (ours)}") if ours else label
+        name = PT.row_label(label, ours)
         L.append(name + " & " + " & ".join(vals) + r" \\")
     L += [r"\bottomrule", r"\end{tabular}"]
     (PAPER / "tables").mkdir(parents=True, exist_ok=True)
