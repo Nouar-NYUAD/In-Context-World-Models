@@ -34,7 +34,7 @@ The generator writes `numbers.tex`, nine generated tables (including the systems
 
 All 485 numerical macros reproduced the pre-audit values after removal of duplicate and unused result rows. `results/manifest.json` records archive and member hashes. The independent verifier checks integrity, rollout uniqueness, headline ratios, citation keys, numerical macros, and figure/table mentions.
 
-Compile `main.tex` with a standard LaTeX/BibTeX build or `tectonic main.tex`. The complete root layout is shared with the [Overleaf project](https://www.overleaf.com/project/6af846e0c678325bec47099a), where `main.tex` remains the main document. PDF figures serve LaTeX; PNGs serve web previews. GIFs serve animation previews; MP4s are the snapshot sources.
+Compile `main.tex` with a standard LaTeX/BibTeX build or `tectonic main.tex`. The [Overleaf project](https://www.overleaf.com/project/6af846e0c678325bec47099a) holds only the manuscript (`main.tex`, `checklist.tex`, `references.bib`, `icwm.sty`, `numbers.tex`, `tables/` and the figures the paper includes); each of these files is identical to the same path here. PDF figures and the three snapshot PNGs serve LaTeX; `figures/regime.png` serves this README. GIFs serve animation previews; MP4s are the snapshot sources.
 
 ## Experiments and data
 
