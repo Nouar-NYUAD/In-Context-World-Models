@@ -30,7 +30,7 @@ python paper_assets.py
 python verify_assets.py
 ```
 
-The generator writes `numbers.tex`, nine generated tables (including the systems table), ten statistical figures in PDF and PNG, and three snapshot PNGs. Snapshots export the specified frames from archived MP4 files; they do not rerun MuJoCo. `imageio-ffmpeg` supplies FFmpeg, or set `FFMPEG_BINARY` to an existing executable.
+The generator writes `numbers.tex`, nine generated tables (including the systems table), ten statistical figures in PDF (plus a PNG of Figure 1 for this README), and three snapshot PNGs. Snapshots export the specified frames from archived MP4 files; they do not rerun MuJoCo. `imageio-ffmpeg` supplies FFmpeg, or set `FFMPEG_BINARY` to an existing executable.
 
 All 485 numerical macros reproduced the pre-audit values after removal of duplicate and unused result rows. `results/manifest.json` records archive and member hashes. The independent verifier checks integrity, rollout uniqueness, headline ratios, citation keys, numerical macros, and figure/table mentions.
 

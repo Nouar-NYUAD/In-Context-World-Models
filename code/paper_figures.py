@@ -4,7 +4,7 @@
 (Ours) are solid, baselines dashed. Ratios are paired per seed (median of per-seed ratios).
 Main text: regime (where retrieval / the foundation model wins), robots, noise, planning,
 counterfactual, diagnostics. Appendix: synthetic curves, precision floor.
-Usage: python paper_figures.py   (from code/; writes figures/*.pdf, *.png and macros)"""
+Usage: python paper_figures.py   (from code/; writes figures/*.pdf, figures/regime.png for the README, and macros)"""
 import glob
 import json
 from collections import defaultdict
@@ -55,11 +55,15 @@ def style(key, line=True):
     return s
 
 
+README_PNG = {"regime"}   # figures shown in README.md
+
+
 def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
     # no creation date in the PDF: regenerating the figures gives byte-identical files
     fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight", pad_inches=0.02, metadata={"CreationDate": None})
-    fig.savefig(FIG / f"{name}.png", dpi=160, bbox_inches="tight", pad_inches=0.02)
+    if name in README_PNG:   # the paper uses the PDFs; GitHub's README cannot show a PDF
+        fig.savefig(FIG / f"{name}.png", dpi=160, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 
